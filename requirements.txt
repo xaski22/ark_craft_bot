@@ -1,0 +1,4 @@
+pydirectinput
+pygetwindow
+pynput
+tkinter; platform_system == "Windows"
