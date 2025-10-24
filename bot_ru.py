@@ -246,23 +246,20 @@ class AutomationBot:
         self.gui_vars["coordinates"][key].set(f"({x}, {y})")
         self.root.deiconify() 
 
-    def smart_sleep(self, duration):
-        """Умный sleep, который проверяет все состояния бота."""
+    def smart_sleep(self, duration: float):
         end_time = time.perf_counter() + duration
-        while time.perf_counter() < end_time:
-            if self.terminated: sys.exit()
-            
-            # Проверка на активное окно игры
-            while not self.game_controller.is_game_window_active():
-                if self.terminated: sys.exit()
-                time.sleep(0.5) # Ждём дольше, если окно неактивно
-            
-            # Проверка на паузу
-            while self.paused:
-                if self.terminated: sys.exit()
-                time.sleep(0.1)
-
-            time.sleep(0.01) # Короткая пауза для снижения нагрузки на ЦП
+        while True:
+            if self.terminated:
+                return
+            remaining = end_time - time.perf_counter()
+            if remaining <= 0:
+                break
+            if not self.game_controller.is_game_window_active() or self.paused:
+                time.sleep(0.2)
+            elif remaining > 0.5:
+                time.sleep(0.5)
+            else:
+                time.sleep(remaining)
 
     def check_status(self):
         if self.terminated: sys.exit()
